@@ -1,4 +1,5 @@
-import logging
+import os
+from aiohttp import web
 import logging.config
 
 # Get logging configurations
@@ -42,6 +43,12 @@ class Bot(Client):
         self.username = '@' + me.username
         logging.info(f"{me.first_name} with for Pyrogram v{__version__} (Layer {layer}) started on {me.username}.")
         logging.info(LOG_STR)
+        app = web.Application()
+        app.router.add_get("/", lambda request: web.Response(text="Bot is running!"))
+        runner = web.AppRunner(app)
+        await runner.setup()
+        port = int(os.environ.get("PORT", 8080))
+        await web.TCPSite(runner, "0.0.0.0", port).start()
 
     async def stop(self, *args):
         await super().stop()
